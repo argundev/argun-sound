@@ -1,0 +1,1 @@
+S.tool(app=>{ S.ambient(app,{keys:["waves","wind","gulls","stream"],mix:{"waves":0.75,"wind":0.2},scenes:{"Calm sea":{"waves":0.6},"Windy shore":{"waves":0.8,"wind":0.5,"gulls":0.3},"Harbor":{"waves":0.5,"gulls":0.6}}}); });

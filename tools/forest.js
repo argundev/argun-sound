@@ -1,0 +1,1 @@
+S.tool(app=>{ S.ambient(app,{keys:["birds","stream","wind","owl","night"],mix:{"birds":0.6,"stream":0.35,"wind":0.25},scenes:{"Morning":{"birds":0.7,"stream":0.3},"Creek":{"stream":0.7,"birds":0.3},"Night forest":{"owl":0.6,"night":0.6,"wind":0.2}}}); });

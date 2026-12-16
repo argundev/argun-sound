@@ -1,0 +1,1 @@
+S.tool(app=>{ S.ambient(app,{keys:["cafe","espresso","rain","keys","traffic"],mix:{"cafe":0.6,"espresso":0.4},scenes:{"Busy café":{"cafe":0.8,"espresso":0.6},"Rainy café":{"cafe":0.5,"rain":0.5},"Work café":{"cafe":0.5,"keys":0.4}}}); });

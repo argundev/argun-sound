@@ -1,0 +1,1 @@
+S.tool(app=>{ S.ambient(app,{keys:["rain","heavyrain","roof","thunder","wind"],mix:{"rain":0.7},scenes:{"Light rain":{"rain":0.5},"Heavy rain":{"heavyrain":0.7,"rain":0.5},"On the roof":{"roof":0.7,"rain":0.3},"Rain & thunder":{"rain":0.7,"thunder":0.5}}}); });

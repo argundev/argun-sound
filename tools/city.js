@@ -1,0 +1,1 @@
+S.tool(app=>{ S.ambient(app,{keys:["traffic","rain","cafe","train","wind"],mix:{"traffic":0.7},scenes:{"Downtown":{"traffic":0.8,"cafe":0.3},"Rainy street":{"traffic":0.5,"rain":0.6},"Subway":{"train":0.7,"cafe":0.2}}}); });

@@ -1,0 +1,1 @@
+S.tool(app=>{ S.ambient(app,{keys:["heart","brown","drone"],mix:{"heart":0.8},extra:(app,api)=>{ const s=S.slider({label:'Speed',min:40,max:140,step:1,value:60,unit:' bpm',oninput:v=>{ Object.values(api.CH).forEach(c=>c.bpm=v); }}); app.querySelector('#atr').appendChild(s); }}); });

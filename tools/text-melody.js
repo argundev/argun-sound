@@ -1,0 +1,21 @@
+S.tool(app=>{
+  let scale='pentatonic', bpm=140, wave='triangle', playing=false, timers=[];
+  const bus=S.bus({rev:.3,delay:.12});
+  app.innerHTML=`<div class="panel stack"><textarea id="tx" rows="3" style="font-size:20px;font-family:var(--f)">Every word has a song hidden inside it.</textarea><div id="vz" style="display:flex;flex-wrap:wrap;gap:3px;min-height:40px"></div><div class="row" id="tr"></div><div class="cols" id="kn"></div><p class="hint">Letters become notes, spaces become rests, punctuation becomes long notes. Same text = same melody.</p></div>`;
+  const tx=S.$('#tx',app), vz=S.$('#vz',app);
+  const notes=()=>[...tx.value.toLowerCase()].map(c=>{ const k=c.charCodeAt(0); if(c===' ') return {r:1,c}; if(/[.,!?;:]/.test(c)) return {d:S.scaleNote(scale,57,0),l:3,c}; if(/[a-zçğıöşü]/.test(c)) return {d:S.scaleNote(scale,57,(k*7)%12),l:/[aeıioöuü]/.test(c)?2:1,c}; if(/\d/.test(c)) return {d:S.scaleNote(scale,45,+c),l:1,c}; return null; }).filter(Boolean);
+  const render=()=>{ vz.innerHTML=notes().map((n,i)=>`<span data-i="${i}" style="font-family:var(--m);font-size:13px;padding:4px 6px;border-radius:4px;background:${n.r?'transparent':'var(--bg2)'};min-width:16px;text-align:center">${n.c===' '?'·':n.c}</span>`).join(''); };
+  tx.oninput=render;
+  const play=()=>{ stop(); const ns=notes(), b=60/bpm/2; let t=S.now()+.05; playing=true;
+    ns.forEach((n,i)=>{ const dur=(n.l||1)*b; if(!n.r) S.voice(S.mtof(n.d),t,{type:wave,d:.3,s:.5,dur:dur*.9,vol:.2,out:bus,filter:3500}); const el=vz.children[i]; timers.push(setTimeout(()=>{ [...vz.children].forEach(x=>{x.style.background=x.dataset.i==i?'var(--h)':x.textContent==='·'?'transparent':'var(--bg2)'; x.style.color=x.dataset.i==i?'#fff':'';}); },(t-S.now())*1000)); t+=dur; });
+    timers.push(setTimeout(()=>{ pb.set(false); playing=false; render(); },(t-S.now())*1000)); };
+  const stop=()=>{ timers.forEach(clearTimeout); timers=[]; };
+  const pb=S.playBtn(on=>on?play():(stop(),render()));
+  const dl=S.h(`<button class="btn">${S.ICON.dl} WAV</button>`);
+  dl.onclick=async()=>{ const ns=notes(), b=60/bpm/2, sr=44100, T=ns.reduce((a,n)=>a+(n.l||1)*b,0)+1, O=new OfflineAudioContext(1,Math.ceil(sr*T),sr); let t=.05;
+    ns.forEach(n=>{ const dur=(n.l||1)*b; if(!n.r){ const o=O.createOscillator(), g=O.createGain(); o.type=wave; o.frequency.value=S.mtof(n.d); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.25,t+.01); g.gain.setTargetAtTime(.12,t+.01,.1); g.gain.setTargetAtTime(0,t+dur*.9,.03); o.connect(g); g.connect(O.destination); o.start(t); o.stop(t+dur+.2); } t+=dur; });
+    S.download(S.wav(await O.startRendering()),'text-melody.wav'); };
+  S.$('#tr',app).append(pb,dl,S.seg([['pentatonic','Pentatonic'],['major','Major'],['minor','Minor'],['japanese','Japanese'],['blues','Blues']],'pentatonic',v=>scale=v),S.seg([['triangle','Soft'],['square','8-bit'],['sine','Pure']],'triangle',v=>wave=v));
+  S.$('#kn',app).append(S.slider({label:'Tempo',min:60,max:300,step:1,value:140,unit:' bpm',oninput:v=>bpm=v}));
+  render();
+});

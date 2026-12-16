@@ -1,0 +1,1 @@
+S.tool(app=>{ S.ambient(app,{keys:["brown","pink","shush","purr","rain","waves","drone"],mix:{"brown":0.5,"drone":0.2},scenes:{"Deep sleep":{"brown":0.6,"drone":0.2},"Baby shush":{"shush":0.6,"brown":0.2},"Cat nap":{"purr":0.7},"Rain sleep":{"rain":0.5,"brown":0.3}}}); });

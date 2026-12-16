@@ -1,0 +1,24 @@
+S.tool(app=>{
+  const MOODS={Happy:[[0,4,5,3],[0,3,4,0],[0,5,3,4],[0,3,0,4]],Sad:[[5,3,0,4],[5,4,3,4],[5,1,4,0],[5,3,4,4]],Epic:[[5,3,0,4],[0,4,5,3],[5,4,3,4]],Jazzy:[[1,4,0,0],[1,4,0,5],[2,5,1,4]],Dreamy:[[0,3,0,3],[3,4,2,5],[0,2,3,3]],Dark:[[5,6,5,4],[5,1,6,4]]};
+  const ROM=['I','ii','iii','IV','V','vi','vii°'];
+  let key=0, mood='Happy', prog=MOODS.Happy[0], sev=true, style='pad', cur=-1;
+  const bus=S.bus({rev:.35});
+  const chord=d=>{ const s=S.SCALES.major, n=[]; for(let k=0;k<(sev?4:3);k++) n.push(48+key+S.scaleNote(s,0,d+k*2)); return n; };
+  const name=d=>{ const n=chord(d); const r=n[0]%12, t=(n[1]-n[0]), f=(n[2]-n[0]); let q=t===4?'':'m'; if(f===6) q='dim'; if(sev){ const s=n[3]-n[0]; q+=s===11&&q===''?'maj7':q==='dim'?'':'7'; } return S.NOTES[r]+q; };
+  app.innerHTML=`<div class="panel stack"><div class="row" id="tr"></div><div id="pg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><div class="row" id="md"></div><div class="cols" id="kn"></div></div>`;
+  const pg=S.$('#pg',app);
+  const render=()=>{ pg.innerHTML=prog.map((d,i)=>`<div class="pad" data-i="${i}" style="aspect-ratio:auto;height:120px;${i===cur?'background:var(--fg);color:var(--bg)':''}"><span style="font-size:26px;font-weight:600;letter-spacing:-.03em">${name(d)}</span><small>${ROM[d]}</small></div>`).join(''); };
+  const playChord=(d,t,dur)=>{ const ns=chord(d); if(style==='pad') ns.forEach(n=>[-6,6].forEach(dt=>S.voice(S.mtof(n),t,{type:'sawtooth',a:.2,d:1,s:.8,r:.6,dur,vol:.045,detune:dt,filter:1500,out:bus})));
+    else if(style==='piano') ns.forEach(n=>{ const v=S.V.ep(S.mtof(n),t,bus,.6); setTimeout(()=>v.stop(S.now()),dur*1000); });
+    else ns.forEach((n,i)=>S.V.pluck({vol:.35})(S.mtof(n),t+i*.03,bus));
+    S.voice(S.mtof(ns[0]-12),t,{type:'sine',a:.02,d:1,s:.7,dur,vol:.2,out:bus}); };
+  pg.onclick=e=>{ const p=e.target.closest('.pad'); if(p){ S.ac(); playChord(prog[+p.dataset.i],S.now(),1.2); } };
+  const clock=S.clock({bpm:90,div:.25,steps:4,onStep:(s,t)=>{ playChord(prog[s],t,60/clock.bpm*4*.95); S.at(t,()=>{cur=s;render();}); }});
+  const pb=S.playBtn(on=>{ if(on) clock.start(); else { clock.stop(); cur=-1; render(); } });
+  const gb=S.h(`<button class="btn">${S.ICON.dice} Generate</button>`); gb.onclick=()=>{ prog=S.pick(MOODS[mood]).slice(); if(Math.random()<.4){ const i=1+Math.floor(Math.random()*3); prog[i]=S.pick([1,2,3,4,5]); } render(); };
+  const ks=S.h(`<select>${S.NOTES.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select>`); ks.onchange=()=>{key=+ks.value;render();};
+  S.$('#tr',app).append(pb,gb,ks,S.seg([['pad','Pad'],['piano','Keys'],['guitar','Guitar']],'pad',v=>style=v),S.seg([['3','Triads'],['7','7ths']],'7',v=>{sev=v==='7';render();}));
+  S.$('#md',app).append(S.seg(Object.keys(MOODS).map(k=>[k,S.t(k)]),'Happy',v=>{mood=v;gb.click();}));
+  S.$('#kn',app).append(S.slider({label:'Tempo',min:50,max:160,step:1,value:90,unit:' bpm',oninput:v=>clock.bpm=v}));
+  render();
+});

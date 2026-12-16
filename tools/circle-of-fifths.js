@@ -1,0 +1,23 @@
+S.tool(app=>{
+  const MAJ=['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F'], MIN=['Am','Em','Bm','F#m','C#m','G#m','D#m','Bbm','Fm','Cm','Gm','Dm'], ACC=['0','1♯','2♯','3♯','4♯','5♯','6♯','5♭','4♭','3♭','2♭','1♭'];
+  const PC={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+  let sel=0; const bus=S.bus({rev:.3});
+  const chord=(n,minor)=>{ const r=PC[n.replace('m','')]; return (minor?[0,3,7]:[0,4,7]).map(i=>48+r+i); };
+  const play=(n,minor)=>{ S.ac(); chord(n,minor).forEach((m,i)=>{ const v=S.V.ep(S.mtof(m),S.now()+i*.02,bus,.6); setTimeout(()=>v.stop(S.now()),1500); }); S.voice(S.mtof(chord(n,minor)[0]-12),S.now(),{type:'sine',d:1.5,vol:.2,out:bus}); };
+  app.innerHTML=`<div class="panel stack"><div class="row" style="align-items:flex-start;gap:30px"><canvas id="cv" style="width:min(520px,100%);aspect-ratio:1;cursor:pointer;touch-action:manipulation"></canvas><div class="stack" style="flex:1;min-width:220px"><div><span class="lbl">Key</span><div style="font-size:48px;font-weight:600;letter-spacing:-.04em" id="k"></div><span class="mono sub" id="ac"></span></div><div><span class="lbl">Diatonic chords — click to play</span><div class="row" id="dc" style="margin-top:8px;gap:6px"></div></div><div class="row" id="pr"></div></div></div><p class="hint">Click a key on the outer ring (major) or inner ring (minor). Neighbours are closely related keys.</p></div>`;
+  const cv=S.$('#cv',app), ctx=S.canvas(cv);
+  const info=()=>{ const n=MAJ[sel]; S.$('#k',app).textContent=n+' / '+MIN[sel]; S.$('#ac',app).textContent=ACC[sel]+' · '+S.t('relative minor')+' '+MIN[sel];
+    const ds=[[sel,0,'I'],[(sel+11)%12,0,'IV'],[(sel+1)%12,0,'V'],[sel,1,'vi'],[(sel+11)%12,1,'ii'],[(sel+1)%12,1,'iii']];
+    S.$('#dc',app).innerHTML=ds.map(([i,m,r])=>`<button class="btn" data-i="${i}" data-m="${m}">${m?MIN[i]:MAJ[i]}<small class="mono" style="opacity:.5">${r}</small></button>`).join(''); };
+  S.$('#dc',app).onclick=e=>{ const b=e.target.closest('button'); if(b) play(+b.dataset.m?MIN[+b.dataset.i]:MAJ[+b.dataset.i],+b.dataset.m); };
+  const pr=S.h(`<button class="btn">${S.ICON.play} I – V – vi – IV</button>`); pr.onclick=()=>{ [[sel,0],[(sel+1)%12,0],[sel,1],[(sel+11)%12,0]].forEach(([i,m],k)=>setTimeout(()=>play(m?MIN[i]:MAJ[i],m),k*900)); }; S.$('#pr',app).append(pr);
+  cv.addEventListener('pointerdown',e=>{ const r=cv.getBoundingClientRect(), x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2, d=Math.hypot(x,y)/(r.width/2); let a=Math.atan2(y,x)+Math.PI/2+Math.PI/12; a=(a+Math.PI*4)%(Math.PI*2); const i=Math.floor(a/(Math.PI/6))%12;
+    if(d>.3&&d<1){ sel=i; info(); play(d>.66?MAJ[i]:MIN[i],d<=.66); } });
+  S.loop(()=>{ const W=cv.W,H=cv.H,cx=W/2,cy=H/2,R=W/2-2; ctx.clearRect(0,0,W,H);
+    for(let i=0;i<12;i++){ const a0=-Math.PI/2-Math.PI/12+i*Math.PI/6, a1=a0+Math.PI/6, rel=Math.min((i-sel+12)%12,(sel-i+12)%12), on=i===sel, near=rel===1;
+      [[R,R*.66,MAJ[i],20],[R*.66,R*.36,MIN[i],14]].forEach(([ro,ri,l,fs],ring)=>{ ctx.beginPath(); ctx.arc(cx,cy,ro,a0,a1); ctx.arc(cx,cy,ri,a1,a0,true); ctx.closePath();
+        ctx.fillStyle=on?S.css('--h'):near?S.css('--bg2'):'transparent'; ctx.fill(); ctx.strokeStyle=S.css('--line2'); ctx.stroke();
+        const am=(a0+a1)/2, rm=(ro+ri)/2; ctx.fillStyle=on?'#fff':S.css('--fg'); ctx.font=`${ring?400:600} ${fs*W/520}px Space Grotesk`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(l,cx+Math.cos(am)*rm,cy+Math.sin(am)*rm); });
+      ctx.fillStyle=S.css('--mut'); ctx.font=`${10*W/520}px Space Mono`; const am=(a0+a1)/2; ctx.fillText(ACC[i],cx+Math.cos(am)*R*.26,cy+Math.sin(am)*R*.26); } });
+  info();
+});
