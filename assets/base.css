@@ -137,6 +137,7 @@ canvas.viz{width:100%;height:240px;display:block;border-radius:16px;background:v
 .sfoot nav{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:flex-end;font-size:13px}
 .sfoot nav a{opacity:.8}
 .sfoot nav a:hover{opacity:1;color:var(--acc)}
+.sfoot [data-social]{grid-column:1/-1}
 .sfoot small{grid-column:1/-1;font-family:var(--m);font-size:11px;opacity:.45;border-top:1px solid rgba(251,237,224,.15);padding-top:14px}
 
 /* step sequencer */
