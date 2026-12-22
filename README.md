@@ -1,8 +1,14 @@
 <div align="center">
 
+**English** · [Türkçe](README.tr.md)
+
+</div>
+
+<div align="center">
+
 # Argun Sound
 
-**Tarayıcıda 100 ücretsiz ses oyuncağı: ritim yap, çal, odaklan, dene.**
+**100 free sound toys in your browser: make beats, play, focus, experiment.**
 
 [sound.argun.dev](https://sound.argun.dev) · [argun.dev](https://argun.dev)
 
@@ -10,38 +16,38 @@
 
 ---
 
-## Bölümler
+## Sections
 
-| Bölüm | Araç | Örnekler |
+| Section | Count | Examples |
 |---|---:|---|
-| Üret | 23 | Davul makinesi, beat pad, ton matrisi, lo-fi |
-| Odaklan | 23 | Ambiyans mikseri, yağmur, okyanus, gürültü üreteci |
-| Çal | 21 | Synth, piyano, org, yaylılar |
-| Pratik | 18 | Metronom, akort aleti, tap tempo |
-| Laboratuvar | 15 | Ses efektleri, ses kesici, müzik görselleştirici |
+| Make | 23 | Drum machine, beat pads, tone matrix, lo-fi |
+| Focus | 23 | Ambient mixer, rain, ocean, noise generator |
+| Play | 21 | Synth, piano, organ, strings |
+| Practice | 18 | Metronome, tuner, tap tempo |
+| Lab | 15 | Sound effects, audio cutter, music visualizer |
 
-## Öne çıkanlar
+## Highlights
 
-- **Tamamen tarayıcıda:** Sesler Web Audio API ile doğrudan tarayıcıda üretilir.
-- **Hafif:** Derleme adımı yok, her araç tek bir statik sayfa.
-- **İki dil:** Türkçe ve İngilizce arayüz.
+- **All in the browser:** Sounds are generated on your device with the Web Audio API.
+- **Lightweight:** No build step. Each toy is a single static page.
+- **Two languages:** English and Turkish interface.
 
-## Yerelde çalıştırma
+## Run it locally
 
 ```bash
 python3 -m http.server 8080
 ```
 
-## Yayın
+## Deployment
 
-Dockerfile ile `nginx` üzerinde statik olarak yayınlanır.
+Served as a static site on `nginx`, using the included Dockerfile.
 
 ---
 
 <div align="center">
 
-Argun tarafından yapıldı · [argun.dev](https://argun.dev)
+Made by Argun · [argun.dev](https://argun.dev)
 
-© Argun. Tüm hakları saklıdır.
+© Argun. All rights reserved.
 
 </div>
